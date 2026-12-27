@@ -4,11 +4,9 @@ set -euo pipefail
 IMAGE_PREFIX="${1:?Usage: ./scripts/deploy.sh <image_prefix> <image_tag>}"
 IMAGE_TAG="${2:?Usage: ./scripts/deploy.sh <image_prefix> <image_tag>}"
 
-if [ -f ".env" ]; then
-  set -a
-  # shellcheck disable=SC1091
-  source .env
-  set +a
+if [ -f ".env" ] && [ -z "${GATEWAY_PORT:-}" ]; then
+  GATEWAY_PORT="$(grep -E '^GATEWAY_PORT=' .env | tail -n1 | cut -d'=' -f2- | tr -d '"'\''' || true)"
+  export GATEWAY_PORT
 fi
 
 STATE_FILE=".last_good_tag"

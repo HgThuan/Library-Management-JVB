@@ -4,11 +4,9 @@ set -euo pipefail
 IMAGE_PREFIX="${1:?Usage: ./scripts/rollback.sh <image_prefix> [target_tag]}"
 TARGET_TAG="${2:-}"
 
-if [ -f ".env" ]; then
-  set -a
-  # shellcheck disable=SC1091
-  source .env
-  set +a
+if [ -f ".env" ] && [ -z "${GATEWAY_PORT:-}" ]; then
+  GATEWAY_PORT="$(grep -E '^GATEWAY_PORT=' .env | tail -n1 | cut -d'=' -f2- | tr -d '"'\''' || true)"
+  export GATEWAY_PORT
 fi
 
 if [ -z "${TARGET_TAG}" ] && [ -f ".last_good_tag" ]; then
