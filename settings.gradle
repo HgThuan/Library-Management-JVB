@@ -1,0 +1,9 @@
+rootProject.name = 'library-management'
+
+include 'common-lib'
+include 'catalog-service'
+include 'member-service'
+include 'inventory-service'
+include 'circulation-service'
+include 'fine-service'
+include 'notification-service'

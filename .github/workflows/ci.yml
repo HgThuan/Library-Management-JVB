@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-quality:
+    name: Build, Test & Quality Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Gradle check (compile, checkstyle, tests, jacoco)
+        run: ./gradlew check --no-daemon
+
+      - name: Upload test & coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-reports
+          path: |
+            */build/reports/tests/
+            */build/reports/jacoco/
+            */build/reports/checkstyle/
+          retention-days: 14
+
+  docker-build-and-scan:
+    name: Build & Trivy Scan (${{ matrix.service }})
+    needs: build-test-quality
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: catalog-service
+            port: 8081
+          - service: member-service
+            port: 8082
+          - service: inventory-service
+            port: 8083
+          - service: circulation-service
+            port: 8084
+          - service: fine-service
+            port: 8085
+          - service: notification-service
+            port: 8086
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          tags: library/${{ matrix.service }}:ci-${{ github.sha }}
+          build-args: |
+            SERVICE_NAME=${{ matrix.service }}
+            SERVER_PORT=${{ matrix.port }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,scope=${{ matrix.service }},mode=max
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          image-ref: library/${{ matrix.service }}:ci-${{ github.sha }}
+          format: table
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          output: trivy-${{ matrix.service }}.txt
+
+      - name: Print Trivy report
+        run: cat trivy-${{ matrix.service }}.txt
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-${{ matrix.service }}
+          path: trivy-${{ matrix.service }}.txt
+          retention-days: 14

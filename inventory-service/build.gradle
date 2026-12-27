@@ -1,0 +1,3 @@
+dependencies {
+    // Inherits common web, validation, JPA, Flyway, PostgreSQL, Actuator, Prometheus, Logstash encoder
+}

@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: circulation-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/circulation_db}
+    username: ${DB_USERNAME:circulation_user}
+    password: ${DB_PASSWORD:circulation_pass}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:library}
+    password: ${RABBITMQ_PASSWORD:library_pass}
+
+app:
+  services:
+    member-url: ${MEMBER_SERVICE_URL:http://localhost:8082}
+    inventory-url: ${INVENTORY_SERVICE_URL:http://localhost:8083}
+  http:
+    connect-timeout-ms: ${HTTP_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${HTTP_READ_TIMEOUT_MS:5000}
+    max-retries: ${HTTP_MAX_RETRIES:2}
+  circulation:
+    default-borrow-days: ${DEFAULT_BORROW_DAYS:14}
+    default-renew-days: ${DEFAULT_RENEW_DAYS:7}
+    max-renewals: ${MAX_RENEWALS:2}
+    due-soon-days: ${DUE_SOON_DAYS:2}
+    scheduling-enabled: ${DUE_SCAN_SCHEDULING_ENABLED:true}
+    due-scan-cron: ${DUE_SCAN_CRON:0 0 8 * * *}
+
+server:
+  port: ${SERVER_PORT:8084}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true

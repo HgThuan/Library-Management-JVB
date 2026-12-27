@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "Library Management Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end API flow for DevOps demo (catalog, member, inventory, circulation, fine, notification + X-Correlation-ID tracing)."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "correlationId", "value": "demo-corr-001" },
+    { "key": "bookId", "value": "" },
+    { "key": "memberId", "value": "" },
+    { "key": "copyCode", "value": "COPY-DDIA-01" },
+    { "key": "loanId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Gateway Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "1. Create Book (Catalog)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["const json = pm.response.json(); pm.collectionVariables.set('bookId', json.id);"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-ID", "value": "{{correlationId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/books",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"978-1-449-37332-0\",\n  \"title\": \"Designing Data-Intensive Applications\",\n  \"publisher\": \"O'Reilly Media\",\n  \"publishedYear\": 2017,\n  \"authorName\": \"Martin Kleppmann\",\n  \"categoryName\": \"Distributed Systems\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Search Books (Catalog)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Correlation-ID", "value": "{{correlationId}}" }],
+        "url": "{{baseUrl}}/api/v1/books?keyword=Designing&page=0&size=10"
+      }
+    },
+    {
+      "name": "3. Create Book Copy (Inventory)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-ID", "value": "{{correlationId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/inventory/copies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"copyCode\": \"{{copyCode}}\",\n  \"bookId\": \"{{bookId}}\",\n  \"location\": \"Shelf-A1\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Check Availability (Inventory)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Correlation-ID", "value": "{{correlationId}}" }],
+        "url": "{{baseUrl}}/api/v1/inventory/books/{{bookId}}/availability"
+      }
+    },
+    {
+      "name": "5. Create Member (Member)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["const json = pm.response.json(); pm.collectionVariables.set('memberId', json.id);"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-ID", "value": "{{correlationId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/members",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Nguyen Van A\",\n  \"email\": \"nguyenvana@example.com\",\n  \"studentCode\": \"SV2026001\",\n  \"role\": \"READER\",\n  \"cardValidityMonths\": 12\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Borrow Copy (Circulation, Idempotent)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["const json = pm.response.json(); pm.collectionVariables.set('loanId', json.id);"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "borrow-demo-001" },
+          { "key": "X-Correlation-ID", "value": "{{correlationId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/circulation/loans",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"memberId\": \"{{memberId}}\",\n  \"copyCode\": \"{{copyCode}}\",\n  \"borrowDays\": 7,\n  \"borrowedDate\": \"2026-12-01\"\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Renew Loan (Circulation)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-ID", "value": "{{correlationId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/circulation/loans/{{loanId}}/renew",
+        "body": { "mode": "raw", "raw": "{ \"extraDays\": 7, \"notes\": \"Renewed once\" }" }
+      }
+    },
+    {
+      "name": "8. Return Late Loan (Triggers Fine & Notification)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-ID", "value": "{{correlationId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/circulation/loans/{{loanId}}/return",
+        "body": { "mode": "raw", "raw": "{ \"returnedDate\": \"2026-12-20\", \"notes\": \"Late return demo\" }" }
+      }
+    },
+    {
+      "name": "9. Get Fine by Loan (Fine)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Correlation-ID", "value": "{{correlationId}}" }],
+        "url": "{{baseUrl}}/api/v1/fines/loans/{{loanId}}"
+      }
+    },
+    {
+      "name": "10. Get Notifications by Member (Notification)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Correlation-ID", "value": "{{correlationId}}" }],
+        "url": "{{baseUrl}}/api/v1/notifications/members/{{memberId}}"
+      }
+    }
+  ]
+}
