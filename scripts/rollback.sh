@@ -4,6 +4,13 @@ set -euo pipefail
 IMAGE_PREFIX="${1:?Usage: ./scripts/rollback.sh <image_prefix> [target_tag]}"
 TARGET_TAG="${2:-}"
 
+if [ -f ".env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+fi
+
 if [ -z "${TARGET_TAG}" ] && [ -f ".last_good_tag" ]; then
   TARGET_TAG="$(cat .last_good_tag)"
 fi

@@ -88,14 +88,27 @@ jobs:
     name: Deploy to Linux VPS (with healthcheck & rollback)
     needs: publish-images
     runs-on: ubuntu-latest
-    if: ${{ secrets.VPS_HOST != '' }}
     steps:
+      - name: Check VPS secret configuration
+        id: check
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          if [ -n "${VPS_HOST}" ]; then
+            echo "has_vps=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_vps=false" >> "$GITHUB_OUTPUT"
+            echo "VPS_HOST secret is not configured; skipping SSH deploy step."
+          fi
+
       - name: Checkout deployment files
+        if: steps.check.outputs.has_vps == 'true'
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Copy compose, infra and scripts to VPS
+        if: steps.check.outputs.has_vps == 'true'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -106,7 +119,8 @@ jobs:
           target: ${{ secrets.VPS_APP_DIR || '/opt/library-management' }}
 
       - name: Deploy release and verify health
-        uses: appleboy/ssh-action@v1.2.0
+        if: steps.check.outputs.has_vps == 'true'
+        uses: appleboy/ssh-action@v1.2.5
         env:
           IMAGE_TAG: ${{ needs.publish-images.outputs.image_tag }}
           GHCR_USER: ${{ github.actor }}

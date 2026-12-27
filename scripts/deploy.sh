@@ -4,6 +4,13 @@ set -euo pipefail
 IMAGE_PREFIX="${1:?Usage: ./scripts/deploy.sh <image_prefix> <image_tag>}"
 IMAGE_TAG="${2:?Usage: ./scripts/deploy.sh <image_prefix> <image_tag>}"
 
+if [ -f ".env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+fi
+
 STATE_FILE=".last_good_tag"
 PREV_TAG=""
 if [ -f "${STATE_FILE}" ]; then
