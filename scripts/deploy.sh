@@ -22,6 +22,7 @@ export IMAGE_TAG
 
 docker compose pull catalog-service member-service inventory-service circulation-service fine-service notification-service
 docker compose up -d --remove-orphans
+docker compose exec -T api-gateway nginx -s reload >/dev/null 2>&1 || docker compose restart api-gateway
 
 if ./scripts/smoke-test.sh "http://127.0.0.1:${GATEWAY_PORT:-8080}"; then
   echo "${IMAGE_TAG}" > "${STATE_FILE}"

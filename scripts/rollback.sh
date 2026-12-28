@@ -24,6 +24,7 @@ export IMAGE_TAG="${TARGET_TAG}"
 
 docker compose pull catalog-service member-service inventory-service circulation-service fine-service notification-service
 docker compose up -d --no-deps catalog-service member-service inventory-service circulation-service fine-service notification-service
+docker compose exec -T api-gateway nginx -s reload >/dev/null 2>&1 || docker compose restart api-gateway
 
 ./scripts/smoke-test.sh "http://127.0.0.1:${GATEWAY_PORT:-8080}"
 echo "==> Rollback to ${TARGET_TAG} completed and verified."
