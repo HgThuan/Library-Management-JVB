@@ -42,4 +42,11 @@ public class FineController {
     public ResponseEntity<FineResponse> waiveFine(@PathVariable String id) {
         return ResponseEntity.ok(fineService.waiveFine(id));
     }
+
+    @Getmapping("/test")
+        public String<> test(){
+             return ResponseEntity.ok("Hello World");
+        }
+       
+
 }
