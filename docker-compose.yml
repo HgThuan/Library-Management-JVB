@@ -58,7 +58,7 @@ services:
     logging: *default-logging
 
   catalog-service:
-    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/catalog-service:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/catalog-service:${CATALOG_IMAGE_TAG:-${IMAGE_TAG:-latest}}
     container_name: catalog-service
     restart: unless-stopped
     depends_on:
@@ -83,7 +83,7 @@ services:
     logging: *default-logging
 
   member-service:
-    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/member-service:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/member-service:${MEMBER_IMAGE_TAG:-${IMAGE_TAG:-latest}}
     container_name: member-service
     restart: unless-stopped
     depends_on:
@@ -108,7 +108,7 @@ services:
     logging: *default-logging
 
   inventory-service:
-    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/inventory-service:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/inventory-service:${INVENTORY_IMAGE_TAG:-${IMAGE_TAG:-latest}}
     container_name: inventory-service
     restart: unless-stopped
     depends_on:
@@ -133,7 +133,7 @@ services:
     logging: *default-logging
 
   circulation-service:
-    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/circulation-service:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/circulation-service:${CIRCULATION_IMAGE_TAG:-${IMAGE_TAG:-latest}}
     container_name: circulation-service
     restart: unless-stopped
     depends_on:
@@ -174,7 +174,7 @@ services:
     logging: *default-logging
 
   fine-service:
-    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/fine-service:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/fine-service:${FINE_IMAGE_TAG:-${IMAGE_TAG:-latest}}
     container_name: fine-service
     restart: unless-stopped
     depends_on:
@@ -206,7 +206,7 @@ services:
     logging: *default-logging
 
   notification-service:
-    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/notification-service:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/your-org/library-management}/notification-service:${NOTIFICATION_IMAGE_TAG:-${IMAGE_TAG:-latest}}
     container_name: notification-service
     restart: unless-stopped
     depends_on:
