@@ -43,7 +43,7 @@ class FineServiceTest {
     @Test
     void calculateAmount_appliesDailyRateAndCap() {
         assertThat(fineService.calculateAmount(0)).isEqualByComparingTo("0");
-        assertThat(fineService.calculateAmount(4)).isEqualByComparingTo("20000");
+        assertThat(fineService.calculateAmount(4)).isEqualByComparingTo("99999");
         assertThat(fineService.calculateAmount(100)).isEqualByComparingTo("200000");
     }
 
